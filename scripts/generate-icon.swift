@@ -3,19 +3,11 @@ import AppKit
 import CoreGraphics
 import Foundation
 
-/// Composes VIXI's macOS AppIcon.icns directly from the supplied cropped transparent Fox logo
-/// (`Sources/HapticApp/Resources/VixiLogo.png`) without altering or redrawing the artwork.
+/// Generates VIXI's macOS AppIcon.icns using the standard fox emoji 🦊 inside a dark Liquid Glass squircle.
 let args = CommandLine.arguments
 let outputPath = args.count > 1 ? args[1] : "Resources/AppIcon.icns"
-let logoPath = args.count > 2 ? args[2] : "Sources/HapticApp/Resources/VixiLogo.png"
 
-guard let logoImage = NSImage(contentsOfFile: logoPath),
-      let logoCG = logoImage.cgImage(forProposedRect: nil, context: nil, hints: nil) else {
-    fputs("Failed to load VIXI logo at \(logoPath)\n", stderr)
-    exit(1)
-}
-
-let iconsetURL = FileManager.default.temporaryDirectory.appendingPathComponent("VIXI-\(ProcessInfo.processInfo.processIdentifier).iconset")
+let iconsetURL = FileManager.default.temporaryDirectory.appendingPathComponent("VIXI-FoxEmoji-\(ProcessInfo.processInfo.processIdentifier).iconset")
 try? FileManager.default.removeItem(at: iconsetURL)
 try FileManager.default.createDirectory(at: iconsetURL, withIntermediateDirectories: true)
 
@@ -38,7 +30,6 @@ func renderIcon(pixelSize: Int) -> Data? {
     guard let context = NSGraphicsContext(bitmapImageRep: rep) else { return nil }
     NSGraphicsContext.current = context
     let cg = context.cgContext
-    cg.interpolationQuality = .high
 
     cg.clear(CGRect(x: 0, y: 0, width: size, height: size))
 
@@ -51,7 +42,6 @@ func renderIcon(pixelSize: Int) -> Data? {
     cg.addPath(squircle)
     cg.clip()
 
-    // Refined dark obsidian monochrome glass backdrop so the supplied Fox logo stands out cleanly
     let colorSpace = CGColorSpaceCreateDeviceRGB()
     let bgColors = [
         CGColor(red: 0.145, green: 0.148, blue: 0.158, alpha: 1.0),
@@ -66,7 +56,6 @@ func renderIcon(pixelSize: Int) -> Data? {
         )
     }
 
-    // Subtle top specular glass reflection
     let sheenColors = [
         CGColor(red: 1, green: 1, blue: 1, alpha: 0.11),
         CGColor(red: 1, green: 1, blue: 1, alpha: 0.0)
@@ -80,33 +69,26 @@ func renderIcon(pixelSize: Int) -> Data? {
         )
     }
 
-    // Draw the supplied transparent fox artwork preserving exact aspect ratio
-    let maxBox = rect.width * 0.66
-    let aspect = CGFloat(logoCG.width) / CGFloat(max(1, logoCG.height))
-    let drawW: CGFloat
-    let drawH: CGFloat
-    if aspect >= 1.0 {
-        drawW = maxBox
-        drawH = maxBox / aspect
-    } else {
-        drawH = maxBox
-        drawW = maxBox * aspect
-    }
-    let drawRect = CGRect(
-        x: (size - drawW) / 2.0,
-        y: (size - drawH) / 2.0 - size * 0.005,
-        width: drawW,
-        height: drawH
+    let emoji = "🦊" as NSString
+    let font = NSFont.systemFont(ofSize: size * 0.52)
+    let shadow = NSShadow()
+    shadow.shadowColor = NSColor(calibratedWhite: 0, alpha: 0.42)
+    shadow.shadowBlurRadius = size * 0.04
+    shadow.shadowOffset = NSSize(width: 0, height: -size * 0.015)
+
+    let attrs: [NSAttributedString.Key: Any] = [
+        .font: font,
+        .shadow: shadow
+    ]
+    let textSize = emoji.size(withAttributes: attrs)
+    let drawOrigin = NSPoint(
+        x: (size - textSize.width) / 2.0,
+        y: (size - textSize.height) / 2.0 - size * 0.015
     )
-
-    cg.saveGState()
-    cg.setShadow(offset: CGSize(width: 0, height: -size * 0.014), blur: size * 0.036, color: CGColor(red: 0, green: 0, blue: 0, alpha: 0.45))
-    cg.draw(logoCG, in: drawRect)
-    cg.restoreGState()
+    emoji.draw(at: drawOrigin, withAttributes: attrs)
 
     cg.restoreGState()
 
-    // Delicate outer glass rim
     cg.addPath(squircle)
     cg.setStrokeColor(CGColor(red: 1, green: 1, blue: 1, alpha: 0.18))
     cg.setLineWidth(max(1.0, size * 0.007))
@@ -151,4 +133,4 @@ if proc.terminationStatus != 0 {
     fputs("iconutil failed with status \(proc.terminationStatus)\n", stderr)
     exit(proc.terminationStatus)
 }
-print("Generated VIXI AppIcon.icns from \(logoPath) -> \(outputURL.path)")
+print("Generated VIXI fox emoji AppIcon.icns -> \(outputURL.path)")

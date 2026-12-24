@@ -30,7 +30,7 @@ command -v swift >/dev/null 2>&1 || fail "Swift toolchain not found. Install Xco
 
 if [ ! -f "$ICON_PATH" ]; then
     echo "Generating VIXI AppIcon.icns..."
-    swift "$ROOT_DIR/scripts/generate-icon.swift" "$ICON_PATH" "$LOGO_DIR/VixiLogo.png"
+    swift "$ROOT_DIR/scripts/generate-icon.swift" "$ICON_PATH"
 fi
 
 mkdir -p "$ROOT_DIR/build"

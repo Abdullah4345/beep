@@ -1,8 +1,4 @@
-<p align="center">
-  <img src="Sources/HapticApp/Resources/VixiLogo.png" alt="VIXI Logo" width="110" />
-</p>
-
-<h1 align="center">VIXI</h1>
+<h1 align="center">🦊 VIXI</h1>
 
 <p align="center">
   Native macOS menu bar app that speaks text, plays tones, and performs melodies through your MacBook's Force Touch trackpad — no speakers used.

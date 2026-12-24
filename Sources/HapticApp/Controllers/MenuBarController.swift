@@ -87,8 +87,9 @@ final class MenuBarController: NSObject {
     }
 
     private func applyIcon(isPlaying: Bool, to button: NSStatusBarButton) {
-        button.title = ""
-        button.image = VixiLogoAssets.makeMenuBarTemplateIcon(isSpeaking: isPlaying)
+        button.image = nil
+        button.title = isPlaying ? "🦊 ·" : "🦊"
+        button.font = NSFont.systemFont(ofSize: 14, weight: .medium)
     }
 
     @objc private func handleStatusButtonClick(_ sender: NSStatusBarButton) {
